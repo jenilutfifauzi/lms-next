@@ -3,7 +3,7 @@ import { db } from '@/lib/db'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { StatCard } from './_components/StatCard'
-import { BookOpen, Users, GraduationCap, BarChart2 } from 'lucide-react'
+import { BookOpen, Users, GraduationCap, BarChart2, CreditCard, Wallet } from 'lucide-react'
 import { Badge } from '@workspace/ui/components/badge'
 
 export const metadata = {
@@ -14,12 +14,22 @@ export default async function AdminDashboardPage() {
   const session = await auth()
   if (!session?.user) redirect('/login')
 
-  const [courseCount, userCount, enrollmentCount, publishedCount, topCourses, lastUsers] =
-    await Promise.all([
+  const [
+    courseCount,
+    userCount,
+    enrollmentCount,
+    publishedCount,
+    paidRevenue,
+    pendingOrderCount,
+    topCourses,
+    lastUsers,
+  ] = await Promise.all([
       db.course.count(),
       db.user.count(),
       db.enrollment.count(),
       db.course.count({ where: { published: true } }),
+      db.order.aggregate({ where: { status: 'PAID' }, _sum: { amount: true } }),
+      db.order.count({ where: { status: 'PENDING' } }),
       db.course.findMany({
         where: { published: true },
         orderBy: { enrollments: { _count: 'desc' } },
@@ -54,7 +64,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-6">
         <StatCard
           icon={BookOpen}
           label="Total Kursus"
@@ -82,6 +92,20 @@ export default async function AdminDashboardPage() {
           value={publishedCount}
           description={`dari ${courseCount} total kursus`}
           color="orange"
+        />
+        <StatCard
+          icon={Wallet}
+          label="Revenue Paid"
+          value={`Rp ${(paidRevenue._sum.amount ?? 0).toLocaleString('id-ID')}`}
+          description="order lunas"
+          color="green"
+        />
+        <StatCard
+          icon={CreditCard}
+          label="Order Pending"
+          value={pendingOrderCount}
+          description="menunggu bayar"
+          color="purple"
         />
       </div>
 

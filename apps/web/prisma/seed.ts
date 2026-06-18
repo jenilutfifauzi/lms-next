@@ -10,6 +10,8 @@ async function main() {
   console.log('🌱 Seeding database...')
 
   // Clean up
+  await db.paymentEvent.deleteMany()
+  await db.order.deleteMany()
   await db.progress.deleteMany()
   await db.enrollment.deleteMany()
   await db.reply.deleteMany()
@@ -199,7 +201,7 @@ async function main() {
   })
   console.log('✅ Course 1 created:', course1.title)
 
-  // Course 2: Next.js (Draft)
+  // Course 2: Next.js (Published paid course demo)
   const course2 = await db.course.create({
     data: {
       title: 'Next.js Full-Stack Development',
@@ -209,7 +211,7 @@ async function main() {
       thumbnail: 'https://images.unsplash.com/photo-1618477388954-7852f32655ec?w=640',
       price: 150000,
       level: 'Intermediate',
-      published: false,
+      published: true,
       chapters: {
         create: [
           {

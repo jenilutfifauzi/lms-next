@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@workspace/ui/lib/utils'
 import {
   Award,
+  CreditCard,
   LayoutDashboard,
   BookOpen,
   Settings,
@@ -15,6 +16,7 @@ const navItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
   { href: '/admin/courses', label: 'Kursus', icon: BookOpen, exact: false },
   { href: '/admin/users', label: 'Pengguna', icon: Users, exact: false },
+  { href: '/admin/orders', label: 'Order', icon: CreditCard, exact: false },
   { href: '/admin/certificates', label: 'Sertifikat', icon: Award, exact: false },
   { href: '/admin/settings', label: 'Pengaturan', icon: Settings, exact: false },
 ]

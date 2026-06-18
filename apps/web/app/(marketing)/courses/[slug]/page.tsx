@@ -118,6 +118,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
                 isAdmin={isAdmin}
                 courseSlug={course.slug}
                 firstLessonSlug={firstLessonSlug}
+                price={course.price}
               />
             </div>
           </div>
@@ -167,6 +168,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
                 isAdmin={isAdmin}
                 courseSlug={course.slug}
                 firstLessonSlug={firstLessonSlug}
+                price={course.price}
               />
               <ul className="text-sm text-muted-foreground space-y-1">
                 <li>✓ {totalLessons} pelajaran video</li>

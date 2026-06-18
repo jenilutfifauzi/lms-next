@@ -22,6 +22,26 @@ enum ForumCategory {
   ANNOUNCEMENT
 }
 
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELLED
+  EXPIRED
+  FAILED
+}
+
+enum PaymentProvider {
+  PAKASIR
+  MIDTRANS
+  XENDIT
+}
+
+enum PaymentMethod {
+  QRIS
+  VIRTUAL_ACCOUNT
+  MANUAL
+}
+
 model User {
   id           String        @id @default(cuid())
   name         String?
@@ -38,6 +58,7 @@ model User {
   threadLikes  ThreadLike[]  @relation("ThreadLikes")
   replyLikes   ReplyLike[]   @relation("ReplyLikes")
   certificates Certificate[]
+  orders       Order[]
 }
 
 model Course {
@@ -54,6 +75,7 @@ model Course {
   chapters     Chapter[]
   enrollments  Enrollment[]
   certificates Certificate[]
+  orders       Order[]
 }
 
 model Chapter {
@@ -180,4 +202,49 @@ model SiteSetting {
   value     String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Order {
+  id                    String          @id @default(cuid())
+  orderNumber           String          @unique
+  userId                String
+  courseId              String
+  amount                Int
+  currency              String          @default("IDR")
+  status                OrderStatus     @default(PENDING)
+  provider              PaymentProvider @default(PAKASIR)
+  providerPaymentMethod PaymentMethod   @default(QRIS)
+  providerReference     String?
+  checkoutUrl           String?
+  providerPayload       Json?
+  paidAt                DateTime?
+  expiredAt             DateTime?
+  cancelledAt           DateTime?
+  failureReason         String?
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course        Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  paymentEvents PaymentEvent[]
+
+  @@index([userId, status])
+  @@index([courseId, status])
+  @@index([status, createdAt])
+}
+
+model PaymentEvent {
+  id          String          @id @default(cuid())
+  orderId     String
+  provider    PaymentProvider @default(PAKASIR)
+  eventType   String
+  eventKey    String?         @unique
+  rawPayload  Json
+  verified    Boolean         @default(false)
+  processedAt DateTime        @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, processedAt])
+  @@index([provider, eventType])
 }

@@ -1,6 +1,15 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
+  "globalEnv": [
+    "DATABASE_URL",
+    "NODE_ENV",
+    "NEXTAUTH_SECRET",
+    "AUTH_TRUST_HOST",
+    "PAKASIR_SLUG",
+    "PAKASIR_API_KEY",
+    "PAKASIR_QRIS_ONLY"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

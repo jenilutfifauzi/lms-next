@@ -22,6 +22,21 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    // Paid courses must go through checkout so enrollment is only created after verified payment.
+    const paidCourse = await db.course.findUnique({
+      where: { id: courseId },
+      select: { price: true },
+    })
+    if (!paidCourse) {
+      return NextResponse.json({ error: 'Course not found' }, { status: 404 })
+    }
+    if (Math.round(paidCourse.price) > 0) {
+      return NextResponse.json(
+        { error: 'Paid course requires checkout', checkoutRequired: true },
+        { status: 402 }
+      )
+    }
+
     await db.enrollment.upsert({
       where: { userId_courseId: { userId: session.user.id, courseId } },
       update: {},
