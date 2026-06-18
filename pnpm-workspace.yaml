@@ -1,0 +1,13 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+allowBuilds:
+  sharp: true
+  unrs-resolver: true
+  msw: false
+  better-sqlite3: true
+  "@prisma/engines": true
+  prisma: true
+  esbuild: true
+
